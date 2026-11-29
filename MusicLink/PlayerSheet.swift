@@ -46,13 +46,7 @@ struct PlayerSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        if let appURL = target.appURL {
-                            if target.isYouTube || appURL.scheme != "spotify" {
-                                Opener.open(appURL)
-                            } else {
-                                Opener.openSpotifyOrWeb(appURL)
-                            }
-                        }
+                        openApp()
                     } label: {
                         Image(systemName: "arrow.up.forward.app")
                             .font(.system(size: 15, weight: .semibold))
@@ -78,7 +72,7 @@ struct PlayerSheet: View {
 
     private var hintBar: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: target.isYouTube ? "play.rectangle.fill" : "person.crop.circle.badge.checkmark")
+            Image(systemName: target.isYouTube ? "play.rectangle.fill" : "info.circle")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(target.isYouTube ? Theme.youtube : Theme.accent)
                 .padding(.top, 1)
@@ -87,14 +81,24 @@ struct PlayerSheet: View {
                 Text(target.isYouTube
                      ? "Reproductor oficial de YouTube. El audio lo sirve YouTube."
                      : (inLogin
-                        ? "Entra con tu correo o con Google. Al terminar volverás al reproductor."
-                        : "Inicia sesión con tu cuenta de Spotify (correo o Google). La sesión queda guardada en la app."))
+                        ? "Entra con tu correo o con Google. La sesión no desbloquea el audio completo aquí: Spotify solo permite muestras en reproductores incrustados."
+                        : "Vista previa de 30 s: Spotify solo reproduce muestras en reproductores incrustados, incluso con sesión iniciada. La canción completa suena en la app oficial."))
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !target.isYouTube {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
+                        Button {
+                            openApp()
+                        } label: {
+                            Text("Abrir en la app de Spotify")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Theme.accent)
+                        }
+
+                        Text("·").foregroundStyle(Theme.textTertiary)
+
                         if inLogin {
                             Button {
                                 if case .spotify(let embed) = target.content {
@@ -113,15 +117,11 @@ struct PlayerSheet: View {
                                 }
                                 inLogin = true
                             } label: {
-                                Text("Iniciar sesión en Spotify")
+                                Text("Iniciar sesión (opcional)")
                                     .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(Theme.accent)
+                                    .foregroundStyle(Theme.textTertiary)
                             }
                         }
-                        Text("·").foregroundStyle(Theme.textTertiary)
-                        Text("Cuenta gratis: puede haber anuncios o límites.")
-                            .font(.system(size: 10))
-                            .foregroundStyle(Theme.textTertiary)
                     }
                 }
             }
@@ -132,6 +132,15 @@ struct PlayerSheet: View {
         .background(Theme.accent.opacity(0.06))
         .overlay(alignment: .bottom) {
             Rectangle().fill(Theme.stroke).frame(height: 1)
+        }
+    }
+
+    private func openApp() {
+        guard let appURL = target.appURL else { return }
+        if target.isYouTube || appURL.scheme != "spotify" {
+            Opener.open(appURL)
+        } else {
+            Opener.openSpotifyOrWeb(appURL)
         }
     }
 }

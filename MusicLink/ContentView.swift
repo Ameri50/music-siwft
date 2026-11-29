@@ -87,11 +87,11 @@ struct ContentView: View {
 
     private var searchSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Tu enlace de Spotify,\nescuchado completo.")
+            Text("Tu enlace de Spotify,\nlisto para escuchar.")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Pega un álbum, playlist o canción. MusicLink muestra la ficha y abre el reproductor oficial con tu sesión de Spotify, dentro de la app.")
+            Text("Pega un álbum, playlist o canción. MusicLink muestra la ficha, deja oír una vista previa y abre la app oficial de Spotify, la única que reproduce la canción completa.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -196,7 +196,7 @@ struct ContentView: View {
         VStack(spacing: 10) {
             stepRow(icon: "link", title: "1 · Pega el enlace", text: "Compártelo desde Spotify: Compartir → Copiar enlace.")
             stepRow(icon: "list.bullet.rectangle", title: "2 · Revisa la ficha", text: "Portada, artistas, año y canciones, sin salir de la app.")
-            stepRow(icon: "play.circle", title: "3 · Escúchalo completo", text: "El reproductor oficial usa tu sesión de Spotify y queda guardada.")
+            stepRow(icon: "play.circle", title: "3 · Escúchalo completo", text: "«Escuchar completo» abre la app oficial de Spotify. La vista previa dentro de MusicLink dura 30 s.")
         }
     }
 

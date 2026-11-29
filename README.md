@@ -5,7 +5,7 @@ App nativa en SwiftUI que reutiliza el backend de `descargar-music` (`/api/resol
 ## Requisitos
 
 - Xcode 27 (iOS 17 o superior).
-- Cuenta de Spotify (gratis o Premium) para escuchar completo. Sin sesión, Spotify limita a la muestra de 30 s.
+- App de Spotify instalada para escuchar canciones completas (con cuenta Premium para reproducir a la carta; la cuenta gratis aplica modo aleatorio y anuncios).
 - Backend desplegado en `https://descargar-music.vercel.app` (no hay secretos dentro de la app).
 
 ## Abrir y ejecutar en tu iPhone
@@ -20,23 +20,27 @@ El proyecto se genera con XcodeGen (`project.yml`). Si cambias `project.yml`, ej
 ## Uso
 
 1. Pega un enlace de álbum, playlist o canción de Spotify (o un video de YouTube) y pulsa **Analizar enlace**.
-2. **Reproducir todo** (o **Reproducir** en una canción suelta) abre el reproductor oficial de Spotify dentro de la app; **Aleatorio** abre una canción al azar. En YouTube, el botón reproduce el video con el reproductor oficial.
-3. La primera vez, dentro del reproductor pulsa **Iniciar sesión en Spotify** y entra con tu **correo o con Google**. La sesión queda guardada en el `WKWebView` y no se repite.
-4. **Spotify** abre el contenido en la app oficial (respaldo si el reproductor web falla); **Copiar** guarda el enlace; **CSV** comparte la lista de canciones.
+2. **Escuchar completo** abre el contenido en la **app oficial de Spotify**, la única que reproduce la canción entera. **Vista previa** reproduce el reproductor incrustado dentro de MusicLink (solo fragmentos de 30 s, ver abajo). **Aleatorio** abre una canción al azar.
+3. En YouTube, el video se reproduce dentro de la app con el reproductor oficial.
+4. **Copiar** guarda el enlace; **CSV** comparte la lista de canciones.
 
-### Acceso con Google
+### Por qué la vista previa no suena completo
 
-La página de Spotify dentro de la app ya ofrece **Continuar con Google**. Para que Google no la rechace por estar en una webview, el `WKWebView` se identifica como Safari (`customUserAgent`), que es lo que permite completar el OAuth.
+Spotify retiró la reproducción de audio completo para apps de terceros. En iPhone, el reproductor incrustado (`open.spotify.com/embed`) solo entrega **muestras de 30 segundos** dentro de cualquier webview. Esto **no depende de la sesión**: da igual entrar con Google, con correo o con cuenta Premium, el fragmento sigue siendo de 30 s. Tampoco hay forma de arreglarlo desde el código de la app: es una limitación del servicio de Spotify.
 
-Si Google aun así bloqueara el acceso, dos salidas:
-- Entrar con tu correo y contraseña de Spotify. Si creaste la cuenta con Google y nunca tuviste contraseña, créala desde «¿Olvidaste tu contraseña?» con ese mismo correo.
-- Usar el botón **Spotify** de la ficha: abre la app oficial con tu sesión.
+La única vía soportada para audio completo dentro de una app es el **App Remote SDK**, que requiere la app de Spotify instalada y controla su reproducción; MusicLink en su lugar abre la app oficial con un toque, que logra lo mismo sin permisos extra.
 
-Importante: el audio completo depende del **plan de Spotify**, no de cómo inicies sesión. Con cuenta gratis Spotify puede poner anuncios o límites también con Google.
+### Cuenta y sesión
 
-### Cuenta gratis
+El login de Spotify dentro de la app (con Google o con correo) es **opcional**: sirve para ver tu cuenta y contenido en el embed, pero **no desbloquea el audio completo**. La página ya ofrece **Continuar con Google**; para que Google no la rechace por estar en una webview, el `WKWebView` se identifica como Safari (`customUserAgent`).
 
-Con cuenta gratis Spotify puede añadir anuncios o aplicar límites al reproductor web. Si alguna canción no suena completo, el botón **Spotify** de la ficha (o el ↗ del reproductor) abre la app oficial, donde sí suena con tu cuenta (con las reglas de Spotify Free).
+Si Google aun así bloqueara el acceso, entra con tu correo y contraseña de Spotify. Si creaste la cuenta con Google y nunca tuviste contraseña, créala desde «¿Olvidaste tu contraseña?» con ese mismo correo.
+
+### Escucha completa
+
+- **Premium:** la app oficial reproduce cualquier canción a la carta, completa.
+- **Gratis:** la app oficial funciona con modo aleatorio, anuncios y límites de Spotify Free; algunas canciones no se pueden elegir directamente.
+- **Alternativas:** Apple Music (MusicKit permite reproducir dentro de apps de terceros), YouTube Premium o comprar la música.
 
 ## Detalles técnicos
 

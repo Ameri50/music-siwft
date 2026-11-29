@@ -20,7 +20,7 @@ struct ResultView: View {
 
     private var primaryTitle: String {
         if isYouTube { return "Reproducir video" }
-        return item.kind == "track" ? "Reproducir" : "Reproducir todo"
+        return item.kind == "track" ? "Escuchar la canción" : "Escuchar completo"
     }
 
     private var sourcePill: (String, String, Color) {
@@ -93,10 +93,14 @@ struct ResultView: View {
 
             if let target = PlayerLinks.player(for: data) {
                 Button {
-                    player = target
+                    if isYouTube {
+                        player = target
+                    } else {
+                        openSource()
+                    }
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: isYouTube ? "play.rectangle.fill" : "play.fill")
+                        Image(systemName: isYouTube ? "play.rectangle.fill" : "arrow.up.forward.app")
                         Text(primaryTitle)
                     }
                 }
@@ -104,6 +108,15 @@ struct ResultView: View {
             }
 
             LazyVGrid(columns: secondaryColumns, spacing: 8) {
+                if !isYouTube, let target = PlayerLinks.player(for: data) {
+                    Button {
+                        player = target
+                    } label: {
+                        secondaryLabel("Vista previa", systemImage: "play.circle")
+                    }
+                    .buttonStyle(ActionButtonStyle())
+                }
+
                 if canShuffle {
                     Button {
                         shuffle()
@@ -124,12 +137,14 @@ struct ResultView: View {
                 }
                 .buttonStyle(ActionButtonStyle())
 
-                Button {
-                    openSource()
-                } label: {
-                    secondaryLabel(isYouTube ? "YouTube" : "Spotify", systemImage: "arrow.up.right")
+                if isYouTube {
+                    Button {
+                        openSource()
+                    } label: {
+                        secondaryLabel("YouTube", systemImage: "arrow.up.right")
+                    }
+                    .buttonStyle(ActionButtonStyle())
                 }
-                .buttonStyle(ActionButtonStyle())
 
                 if let csvURL {
                     ShareLink(item: csvURL) {
@@ -163,7 +178,7 @@ struct ResultView: View {
     }
 
     private var secondaryColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 8), count: canShuffle ? 2 : 3)
+        Array(repeating: GridItem(.flexible(), spacing: 8), count: isYouTube ? 3 : 2)
     }
 
     private func secondaryLabel(_ title: String, systemImage: String) -> some View {
@@ -176,12 +191,12 @@ struct ResultView: View {
 
     private var reference: some View {
         HStack(spacing: 10) {
-            Image(systemName: "lock.shield")
+            Image(systemName: "info.circle")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
             Text(isYouTube
                  ? "El video se reproduce con el reproductor oficial de YouTube. MusicLink no descarga audio."
-                 : "El reproductor oficial usa tu sesión de Spotify; la primera vez solo hay que iniciar sesión dentro de la app. MusicLink no extrae audio.")
+                 : "El reproductor incrustado de Spotify solo suena muestras de 30 s en iPhone, incluso con sesión iniciada. «Escuchar completo» abre la app oficial de Spotify, la única que reproduce la canción entera. MusicLink no extrae audio.")
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
